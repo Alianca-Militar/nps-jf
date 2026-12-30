@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#161311">
+<title>Avalie seu atendimento · Invictus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Página escura como o logo; cartão claro com os "cantos de mira" do símbolo Invictus. */
+  :root {
+    --ink: #161311;
+    --ink-2: #221d1a;
+    --ink-line: #3a3430;
+    --accent: #f26a1b;
+    --accent-dark: #b84d0c;
+    --paper: #ffffff;
+    --paper-2: #f6f4f1;
+    --text: #161311;
+    --muted: #6b635c;
+    --line: #d9d3cc;
+    --on-ink: #f3efea;
+    --on-ink-muted: #a59c93;
+    --error: #b3261e;
+    --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--ink);
+    background-image: radial-gradient(120% 60% at 50% 0%, #2a2420 0%, var(--ink) 60%);
+    color: var(--on-ink);
+    font: 16px/1.55 var(--body);
+    -webkit-font-smoothing: antialiased;
+    padding: max(28px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+  header { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 8px; }
+  header img { width: 180px; max-width: 64%; height: auto; display: block; }
+  .loja {
+    font: 600 13px/1 var(--display); letter-spacing: .22em; text-transform: uppercase;
+    color: var(--on-ink-muted); display: flex; align-items: center; gap: 10px;
+  }
+  .loja::before, .loja::after { content: ""; width: 22px; height: 1px; background: var(--ink-line); }
+
+  /* Cartão com cantos de mira laranja (referência ao símbolo do logo) */
+  .card {
+    position: relative; background: var(--paper); color: var(--text);
+    border-radius: 4px; padding: 30px 22px 24px;
+  }
+  .canto { position: absolute; width: 22px; height: 22px; border: 3px solid var(--accent); pointer-events: none; }
+  .canto.tl { top: -7px; left: -7px; border-right: 0; border-bottom: 0; }
+  .canto.tr { top: -7px; right: -7px; border-left: 0; border-bottom: 0; }
+  .canto.bl { bottom: -7px; left: -7px; border-right: 0; border-top: 0; }
+  .canto.br { bottom: -7px; right: -7px; border-left: 0; border-top: 0; }
+
+  .rotulo {
+    margin: 0 0 8px; color: var(--accent-dark);
+    font: 700 14px/1 var(--display); letter-spacing: .18em; text-transform: uppercase;
+  }
+  h1 {
+    margin: 0 0 24px; font: 700 28px/1.08 var(--display); text-transform: uppercase;
+    letter-spacing: .01em; text-wrap: balance;
+  }
+
+  /* Escala 0–10 */
+  .notas { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+  .notas button {
+    aspect-ratio: 1 / 1.25; min-height: 44px; padding: 0;
+    border: 1.5px solid var(--line); border-radius: 3px; background: var(--paper);
+    color: var(--text); font: 700 22px/1 var(--display); cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s, transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .notas button:hover { border-color: var(--ink); }
+  .notas button:focus-visible { outline: 3px solid rgba(242,106,27,.45); outline-offset: 2px; }
+  .notas button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--accent); transform: translateY(-3px); }
+  .notas.escolhida button[aria-pressed="false"] { color: #a8a099; }
+  .escala {
+    display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0;
+    font: 600 12px/1.2 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Parte 2: aparece depois da nota, com a pergunta certa para a nota */
+  .passo2 { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .passo2 label { font-weight: 600; }
+  .passo2 label small { font-weight: 400; color: var(--muted); }
+  textarea {
+    width: 100%; min-height: 108px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 3px;
+    background: var(--paper-2); font: inherit; color: var(--text); resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--ink); background: var(--paper); }
+  .enviar {
+    margin-top: 8px; min-height: 54px; border: 0; border-radius: 3px; background: var(--accent); color: #fff;
+    font: 700 19px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+    transition: background .12s;
+  }
+  .enviar:hover:not(:disabled) { background: var(--accent-dark); }
+  .enviar:disabled { background: #c9c2bb; cursor: default; }
+  .erro { color: var(--error); font-size: 14px; margin: 0; min-height: 1em; }
+
+  /* Obrigado e link inválido */
+  .final { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+  .selo {
+    width: 68px; height: 68px; display: grid; place-items: center; margin-bottom: 6px;
+    background: var(--ink); color: var(--accent); border-radius: 3px;
+  }
+  .selo svg { width: 34px; height: 34px; }
+  .final h1 { margin: 0; }
+  .final p { margin: 0; color: var(--muted); max-width: 36ch; }
+  .nota-dada { font: 700 15px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-dark); }
+
+  footer { text-align: center; font: 600 12px/1.4 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--on-ink-muted); }
+
+  [hidden] { display: none !important; }
+  /* Celular: as 11 notas numa linha só (0 na ponta esquerda, 10 na direita), botões altos para o dedo */
+  @media (max-width: 520px) {
+    body { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .wrap { gap: 20px; }
+    header { gap: 10px; padding-top: 0; }
+    header img { width: 150px; }
+    .card { padding: 24px 14px 20px; }
+    .rotulo { font-size: 13px; }
+    h1 { font-size: 24px; margin-bottom: 20px; }
+    .notas { gap: 3px; }
+    .notas button { aspect-ratio: auto; min-height: 52px; font-size: 19px; border-radius: 3px; }
+    .notas button[aria-pressed="true"] { transform: translateY(-2px); }
+    .escala { margin-top: 10px; font-size: 11px; }
+    .passo2 { margin-top: 22px; padding-top: 18px; }
+    .enviar { min-height: 56px; }
+  }
+  @media (max-width: 340px) {
+    h1 { font-size: 21px; }
+    .card { padding-left: 10px; padding-right: 10px; }
+    .notas { gap: 2px; }
+    .notas button { min-height: 46px; font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.svg" alt="Invictus">
+    <div class="loja" id="loja"></div>
+  </header>
+
+  <main class="card">
+    <span class="canto tl"></span><span class="canto tr"></span>
+    <span class="canto bl"></span><span class="canto br"></span>
+
+    <form id="form" hidden>
+      <p class="rotulo">Sua opinião conta</p>
+      <h1>De 0 a 10, como você avalia o atendimento que recebeu na nossa loja?</h1>
+
+      <div class="notas" id="notas" role="group" aria-label="Nota de 0 a 10"></div>
+      <div class="escala"><span>Muito ruim</span><span>Excelente</span></div>
+
+      <div class="passo2" id="passo2" hidden>
+        <label for="comentario"><span id="pergunta">Conte o motivo da sua nota</span> <small>(opcional)</small></label>
+        <textarea id="comentario" maxlength="1000"></textarea>
+        <button type="submit" class="enviar" id="enviar">Enviar avaliação</button>
+        <p class="erro" id="erro" role="alert"></p>
+      </div>
+    </form>
+
+    <div class="final" id="obrigado" hidden>
+      <div class="selo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <span class="nota-dada" id="nota-dada"></span>
+      <h1>Avaliação recebida</h1>
+      <p>Obrigado por dedicar um minuto para a gente. Sua resposta vai direto para a equipe da loja.</p>
+    </div>
+
+    <div class="final" id="invalido" hidden>
+      <div class="selo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>
+      </div>
+      <h1>Link inválido ou expirado</h1>
+      <p>Use o botão da mensagem que você recebeu no WhatsApp. Se ela tiver mais de 7 dias, a pesquisa já foi encerrada.</p>
+    </div>
+  </main>
+
+  <footer>Invictus · Pesquisa de satisfação</footer>
+</div>
+
+<script>
+  // ===== Configuração: a única parte que muda entre as páginas de BH e JF =====
+  const LOJA = "JF";                    // "BH" ou "JF"
+  const LOJA_NOME = "Juiz de Fora";     // "Belo Horizonte" ou "Juiz de Fora"
+  const API = "https://link.meialuadbarreto.com.br/l/nps/";
+  // ===========================================================================
+
+  const $ = (id) => document.getElementById(id);
+  const codigo = new URLSearchParams(location.search).get("c") || "";
+  let nota = null;
+
+  $("loja").textContent = "Loja " + LOJA_NOME;
+
+  function mostrar(id) {
+    for (const el of ["form", "obrigado", "invalido"]) $(el).hidden = el !== id;
+  }
+
+  // A pergunta do comentário muda conforme a nota.
+  function perguntaPara(n) {
+    if (n <= 6) return "O que podemos melhorar no atendimento?";
+    if (n <= 8) return "O que faltou para o atendimento ser nota 10?";
+    return "O que você mais gostou no atendimento?";
+  }
+
+  if (!/^[A-Za-z0-9_-]{6,40}$/.test(codigo)) {
+    mostrar("invalido");
+  } else {
+    mostrar("form");
+    for (let n = 0; n <= 10; n++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = n;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Nota " + n);
+      b.addEventListener("click", () => {
+        nota = n;
+        $("notas").classList.add("escolhida");
+        for (const x of $("notas").children) x.setAttribute("aria-pressed", String(x === b));
+        $("pergunta").textContent = perguntaPara(n);
+        const primeiraVez = $("passo2").hidden;
+        $("passo2").hidden = false;
+        if (primeiraVez) $("passo2").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      $("notas").appendChild(b);
+    }
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (nota === null) return;
+    $("enviar").disabled = true;
+    $("enviar").textContent = "Enviando…";
+    $("erro").textContent = "";
+    try {
+      // text/plain = requisição simples, sem pré-checagem de CORS (igual ao /l/evento/).
+      const resp = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({
+          c: codigo,
+          loja: LOJA,
+          nota: nota,
+          comentario: $("comentario").value.trim(),
+        }),
+      });
+      if (resp.ok) {
+        $("nota-dada").textContent = "Sua nota: " + nota;
+        return mostrar("obrigado");
+      }
+      if (resp.status === 404 || resp.status === 410) return mostrar("invalido");
+      throw new Error(String(resp.status));
+    } catch (err) {
+      $("erro").textContent = "Não foi possível enviar agora. Verifique a internet e tente de novo.";
+      $("enviar").disabled = false;
+      $("enviar").textContent = "Enviar avaliação";
+    }
+  });
+</script>
+</body>
+</html>
