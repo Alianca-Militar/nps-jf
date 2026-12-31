@@ -176,7 +176,7 @@
       </div>
       <span class="nota-dada" id="nota-dada"></span>
       <h1>Avaliação recebida</h1>
-      <p>Obrigado por dedicar um minuto para a gente. Sua resposta vai direto para a equipe da loja.</p>
+      <p>Obrigado por dedicar um minuto para a gente.</p>
     </div>
 
     <div class="final" id="invalido" hidden>
@@ -236,6 +236,16 @@
       });
       $("notas").appendChild(b);
     }
+    // Avisa o CRM que o cliente abriu a página; link vencido ou errado já mostra o aviso.
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ c: codigo, loja: LOJA, acao: "abriu" }),
+    })
+      .then((resp) => {
+        if ((resp.status === 404 || resp.status === 410) && nota === null) mostrar("invalido");
+      })
+      .catch(() => {});
   }
 
   $("form").addEventListener("submit", async (e) => {
